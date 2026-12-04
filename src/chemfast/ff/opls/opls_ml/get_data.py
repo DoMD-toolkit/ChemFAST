@@ -663,10 +663,11 @@ def _fragment_features(
     feature_mol = Chem.AddHs(submol)
     Chem.SanitizeMol(feature_mol)
     rdPartialCharges.ComputeGasteigerCharges(feature_mol, nIter=12, throwOnParamFailure=False)
-    for atom in submol.GetAtoms():
+    for atom in feature_mol.GetAtoms():
         if atom.HasProp('_GasteigerCharge'):
             val = atom.GetDoubleProp('_GasteigerCharge')
-            if math.isnan(val):
+            #if math.isnan(val):
+            if not math.isfinite(val):
                 fallback_charge = float(atom.GetFormalCharge())
                 atom.SetDoubleProp('_GasteigerCharge', fallback_charge)
     # mmff = rdForceFieldHelpers.MMFFGetMoleculeProperties(
